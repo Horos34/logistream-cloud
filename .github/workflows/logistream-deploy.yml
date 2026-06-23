@@ -25,17 +25,35 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
+          cache-dependency-path: |
+            producer/package-lock.json
+            consumer/package-lock.json
 
-      - name: Installer les dépendances
+      - name: Installer les dépendances Producer
+        working-directory: ./producer
         run: npm ci
 
-      - name: Tests unitaires
-        run: npm test
+      - name: Installer les dépendances Consumer
+        working-directory: ./consumer
+        run: npm ci
 
-      - name: Lint du code
-        run: npm run lint || echo "Lint non configuré — skip"
+      - name: Tests Producer
+        working-directory: ./producer
+        run: npm test --if-present
+
+      - name: Tests Consumer
+        working-directory: ./consumer
+        run: npm test --if-present
+
+      - name: Lint Producer
+        working-directory: ./producer
+        run: npm run lint --if-present
+
+      - name: Lint Consumer
+        working-directory: ./consumer
+        run: npm run lint --if-present
 
       - name: Valider les manifests Kubernetes
         run: |
