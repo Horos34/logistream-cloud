@@ -6,18 +6,18 @@ metadata:
   labels:
     strimzi.io/cluster: logistream-kafka
 spec:
-  replicas: 3
+  replicas: 1
   roles:
     - broker
     - controller
   storage:
     type: persistent-claim
-    size: 20Gi
+    size: 5Gi
     deleteClaim: true
   resources:
     requests:
+      memory: "512Mi"
+      cpu: "250m"
+    limits:
       memory: "1Gi"
       cpu: "500m"
-    limits:
-      memory: "2Gi"
-      cpu: "1"

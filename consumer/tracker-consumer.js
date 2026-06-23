@@ -3,10 +3,6 @@ const { Kafka } = require('kafkajs');
 const kafka = new Kafka({
   clientId: 'logistream-tracker-consumer',
   brokers: [process.env.KAFKA_BOOTSTRAP_SERVERS || 'localhost:9092'],
-  retry: {
-    initialRetryTime: 100,
-    retries: 8,
-  },
 });
 
 const consumer = kafka.consumer({
@@ -16,7 +12,7 @@ const consumer = kafka.consumer({
 const truckPositions = new Map();
 
 async function publishAlert(truckId, alertType, context) {
-  console.log(`[DÉTECTION] ${alertType} pour ${truckId}`);
+  console.log(`[DÉTECTION] ${alertType} pour ${truckId}`, context);
 }
 
 async function notifyDispatcher(alert) {

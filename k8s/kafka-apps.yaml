@@ -30,7 +30,7 @@ metadata:
   name: tracker-consumer
   namespace: logistream
 spec:
-  replicas: 3
+  replicas: 1
   selector:
     matchLabels:
       app: tracker-consumer

@@ -22,7 +22,7 @@ const TRUCKS = [
 function generateGPSPosition(truck) {
   const basePositions = {
     'Paris-Lyon': { lat: 48.8566, lng: 2.3522 },
-    'Lyon-Marseille': { lat: 45.7640, lng: 4.8357 },
+    'Lyon-Marseille': { lat: 45.764, lng: 4.8357 },
     'Bordeaux-Paris': { lat: 44.8378, lng: -0.5792 },
   };
 
@@ -43,13 +43,14 @@ function generateGPSPosition(truck) {
 
 async function startProducing() {
   await producer.connect();
-  console.log('Producer Kafka connecté — début de l\'envoi des positions GPS');
+  console.log('Producer Kafka connecté — début de l’envoi des positions GPS');
 
   let messageCount = 0;
 
   setInterval(async () => {
     const messages = TRUCKS.map((truck) => {
       const position = generateGPSPosition(truck);
+
       return {
         key: truck.id,
         value: JSON.stringify(position),
@@ -65,15 +66,17 @@ async function startProducing() {
         topic: 'truck-positions',
         messages,
       });
+
       messageCount += messages.length;
       console.log(`[${new Date().toISOString()}] ${messages.length} positions envoyées (total: ${messageCount})`);
     } catch (err) {
-      console.error('Erreur d\'envoi Kafka :', err.message);
+      console.error('Erreur d’envoi Kafka :', err.message);
     }
   }, 10000);
 
   setInterval(async () => {
     const truck = TRUCKS[Math.floor(Math.random() * TRUCKS.length)];
+
     const alert = {
       truck_id: truck.id,
       alert_type: 'DELIVERY_DELAY',
@@ -83,12 +86,16 @@ async function startProducing() {
       timestamp: new Date().toISOString(),
     };
 
-    await producer.send({
-      topic: 'delivery-alerts',
-      messages: [{ key: truck.id, value: JSON.stringify(alert) }],
-    });
+    try {
+      await producer.send({
+        topic: 'delivery-alerts',
+        messages: [{ key: truck.id, value: JSON.stringify(alert) }],
+      });
 
-    console.log(`[ALERTE] ${alert.message}`);
+      console.log(`[ALERTE] ${alert.message}`);
+    } catch (err) {
+      console.error('Erreur d’envoi alerte Kafka :', err.message);
+    }
   }, 30000);
 }
 
