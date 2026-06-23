@@ -2,9 +2,9 @@ name: LogiStream — CI/CD Pipeline
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
-    branches: [main]
+    branches: [master]
 
 env:
   PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
